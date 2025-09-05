@@ -1,0 +1,28 @@
+import 'dotenv/config';
+import { REST } from '@discordjs/rest';
+import { Routes, SlashCommandBuilder } from 'discord.js';
+
+
+const commands = [
+new SlashCommandBuilder().setName('cota').setDescription('Ouvre le panneau pour modifier ton quota (Cuivre/Or)'),
+new SlashCommandBuilder().setName('service').setDescription('Choisir : en service / pas en service'),
+new SlashCommandBuilder().setName('commande').setDescription('Créer une commande via un formulaire'),
+new SlashCommandBuilder().setName('annonce').setDescription('Envoyer une annonce (panel, réservé à un rôle)'),
+new SlashCommandBuilder().setName('tickets').setDescription('Poster le menu déroulant pour ouvrir un ticket'),
+new SlashCommandBuilder().setName('absence').setDescription("Déclarer une absence (panel dans le salon d'absences)")
+].map(c => c.toJSON());
+
+
+const rest = new REST({ version: '10' }).setToken(process.env.TOKEN);
+
+
+try {
+console.log('⏫ Déploiement des commandes…');
+await rest.put(
+Routes.applicationGuildCommands(process.env.CLIENT_ID, process.env.GUILD_ID),
+{ body: commands }
+);
+console.log('✅ Commandes enregistrées');
+} catch (e) {
+console.error(e);
+}

@@ -1,0 +1,93 @@
+import 'dotenv/config';
+}
+
+
+/* ---------- /commande ---------- */
+if (interaction.commandName === 'commande') {
+const modal = new ModalBuilder().setCustomId('commandeModal').setTitle('Nouvelle commande');
+
+
+const num = new TextInputBuilder().setCustomId('cmd_num').setLabel('Commande N°').setStyle(TextInputStyle.Short).setRequired(true);
+const de = new TextInputBuilder().setCustomId('cmd_de').setLabel('Commande de').setStyle(TextInputStyle.Short).setRequired(true);
+const mat = new TextInputBuilder().setCustomId('cmd_mat').setLabel('Matériaux commandés').setStyle(TextInputStyle.Paragraph).setMaxLength(400).setRequired(true);
+const tot = new TextInputBuilder().setCustomId('cmd_total').setLabel('Total').setStyle(TextInputStyle.Short).setRequired(true);
+
+
+modal.addComponents(
+new ActionRowBuilder().addComponents(num),
+new ActionRowBuilder().addComponents(de),
+new ActionRowBuilder().addComponents(mat),
+new ActionRowBuilder().addComponents(tot),
+);
+return interaction.showModal(modal);
+}
+
+
+/* ---------- /annonce ---------- */
+if (interaction.commandName === 'annonce') {
+if (!interaction.member.roles.cache.has(ANNOUNCE_ROLE_ID))
+return interaction.reply({ content: "❌ Tu n'as pas la permission.", ephemeral: true });
+
+
+const modal = new ModalBuilder().setCustomId('announceModal').setTitle('Envoyer une annonce');
+const msg = new TextInputBuilder()
+.setCustomId('announce_msg').setLabel('Message (max 500 caractères)').setStyle(TextInputStyle.Paragraph).setMaxLength(500).setRequired(true);
+modal.addComponents(new ActionRowBuilder().addComponents(msg));
+return interaction.showModal(modal);
+}
+
+
+/* ---------- /tickets (poste le menu dans le salon défini) ---------- */
+if (interaction.commandName === 'tickets') {
+if (interaction.channelId !== TICKET_MENU_CHANNEL_ID)
+return interaction.reply({ content: '❌ Utilise cette commande dans le salon prévu pour le menu tickets.', ephemeral: true });
+
+
+const menu = new StringSelectMenuBuilder()
+.setCustomId('ticket_open')
+.setPlaceholder('Choisis une catégorie de ticket')
+.addOptions(
+{ label: 'Commande', value: 'commande' },
+{ label: 'Recrutement', value: 'recrutement' },
+{ label: 'Partenariats', value: 'partenariats' },
+{ label: 'Question', value: 'question' },
+);
+const row = new ActionRowBuilder().addComponents(menu);
+return interaction.reply({ content: '🎫 Ouvrir un ticket :', components: [row] });
+}
+
+
+/* ---------- /absence ---------- */
+if (interaction.commandName === 'absence') {
+if (interaction.channelId !== ABSENCE_CHANNEL_ID)
+return interaction.reply({ content: "❌ Utilise cette commande dans le salon d'absences.", ephemeral: true });
+
+
+const modal = new ModalBuilder().setCustomId('absenceModal').setTitle('Déclarer une absence');
+const debut = new TextInputBuilder().setCustomId('abs_debut').setLabel('Date de début').setStyle(TextInputStyle.Short).setRequired(true);
+const fin = new TextInputBuilder().setCustomId('abs_fin').setLabel('Date de fin').setStyle(TextInputStyle.Short).setRequired(true);
+modal.addComponents(
+new ActionRowBuilder().addComponents(debut),
+new ActionRowBuilder().addComponents(fin),
+);
+return interaction.showModal(modal);
+}
+});
+
+
+/* =================== MODALS (cota, commande, annonce, absence) =================== */
+client.on(Events.InteractionCreate, async (interaction) => {
+if (!interaction.isModalSubmit()) return;
+
+
+// /cota
+if (interaction.customId === 'cotaModal') {
+const cuivre = interaction.fields.getTextInputValue('cuivre');
+const or = interaction.fields.getTextInputValue('or');
+
+
+await interaction.reply({ content: `✅ Quota mis à jour.\n🔹 Cuivre : **${cuivre}**\n🔹 Or : **${or}**`, ephemeral: true });
+
+
+const logCh = interaction.guild.channels.cache.get(COTA_LOGS_CH_ID);
+if (logCh) logCh.send(
